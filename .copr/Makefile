@@ -5,7 +5,7 @@ top := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/..)
 
 .PHONY: srpm
 srpm:
-	command -v spectool rpmbuild >/dev/null || dnf -y install rpmdevtools rpm-build
+	rpm -q rpmdevtools rpm-build >/dev/null || dnf -y install rpmdevtools rpm-build
 	work=$$(mktemp -d) && \
 	cp $(top)/*.rules $(top)/*.service $(top)/*.patch $$work/ && \
 	spectool --get-files --sources --directory $$work $(top)/$(name).spec && \
