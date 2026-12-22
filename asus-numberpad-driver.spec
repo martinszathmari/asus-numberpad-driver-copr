@@ -8,8 +8,6 @@ URL:            https://github.com/asus-linux-drivers/asus-numberpad-driver
 Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
 Source1:        70-asus-numberpad-driver.rules
 Source2:        asus-numberpad-driver.service
-# Upstream pull requests 326, 327, 328 and NumLock state without access to the
-# keyboard. Remove when they are released.
 
 BuildArch:      noarch
 
