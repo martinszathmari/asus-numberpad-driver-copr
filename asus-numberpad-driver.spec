@@ -10,7 +10,6 @@ Source1:        70-asus-numberpad-driver.rules
 Source2:        asus-numberpad-driver.service
 # Upstream pull requests 326, 327, 328 and NumLock state without access to the
 # keyboard. Remove when they are released.
-Patch0:         fedora-packaging.patch
 
 BuildArch:      noarch
 
@@ -84,7 +83,7 @@ udevadm trigger --subsystem-match=input --subsystem-match=hidraw --subsystem-mat
 
 %changelog
 * Tue Dec 22 2026 Martin Szathmari <11727242+martinszathmari@users.noreply.github.com> - 7.4.0-1
-- Update to 7.4.0
+- Update to 7.4.0, which includes all changes of fedora-packaging.patch
 
 * Thu Dec 17 2026 Martin Szathmari <11727242+martinszathmari@users.noreply.github.com> - 7.3.1-1
 - Initial package
