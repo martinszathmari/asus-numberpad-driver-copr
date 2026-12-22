@@ -1,5 +1,5 @@
 # Looks daily for a new release of the driver. When there is one: updates the spec in a branch,
-# builds and tests it, merges it to main and builds it in the testing COPR.
+# builds and tests it, merges it to main and builds it in COPR.
 name: Update
 
 on:
@@ -49,25 +49,17 @@ jobs:
     with:
       ref: ${{ needs.check.outputs.commit }}
 
-  testing:
+  publish:
     needs: [check, build]
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      issues: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.check.outputs.commit }}
       - run: git push origin HEAD:refs/heads/main
-      - run: ci/copr.sh "$OWNER" asus-numberpad-driver-testing
+      - run: ci/copr.sh "$OWNER" asus-numberpad-driver
         env:
           OWNER: ${{ vars.COPR_OWNER }}
-          COPR_WEBHOOK: ${{ secrets.COPR_TESTING_WEBHOOK }}
-      # an issue, so that GitHub sends an email: try the version, then press Publish to stable
-      - run: ci/issue.sh open "$VERSION"
-        env:
-          VERSION: ${{ needs.check.outputs.version }}
-          COPR_OWNER: ${{ vars.COPR_OWNER }}
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
+          COPR_WEBHOOK: ${{ secrets.COPR_WEBHOOK }}

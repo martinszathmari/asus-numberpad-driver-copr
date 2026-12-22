@@ -1,10 +1,12 @@
 # Builds and tests the package for all supported versions of Fedora.
+# A change pushed to main (or a manual run on main) is then built in COPR.
 # The weekly run finds out early that something is broken by the next Fedora.
 name: Build
 
 on:
   push:
     branches: [main]
+    paths-ignore: ["README.md"]
   pull_request:
   schedule:
     - cron: "17 5 * * 1"
@@ -45,3 +47,16 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
       - run: ci/build.sh ${{ matrix.fedora }}
+
+  publish:
+    needs: build
+    # not when called by the Update workflow, which publishes by itself
+    if: inputs.ref == '' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    concurrency: publish
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: ci/copr.sh "$OWNER" asus-numberpad-driver
+        env:
+          OWNER: ${{ vars.COPR_OWNER }}
+          COPR_WEBHOOK: ${{ secrets.COPR_WEBHOOK }}
