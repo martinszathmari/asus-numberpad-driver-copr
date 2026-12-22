@@ -24,12 +24,13 @@ Please report problems with the package here and problems with the driver
 
 | Workflow | When | What |
 |---|---|---|
-| Update | daily | New release of the driver: updates the spec, tests it, builds it in the testing COPR |
+| Update | daily | New release of the driver: updates the spec, tests it, builds it in the testing COPR and opens an issue |
 | Build | changes, weekly | Builds and tests the package for all supported versions of Fedora and rawhide |
-| Publish to stable | manually | Builds the version from `main` in the stable COPR |
+| Publish to stable | manually | Builds the version from `main` in the stable COPR and closes the issue |
 
 The only manual step is to try the version from the testing COPR on a laptop and to run *Publish to stable*.
-GitHub sends an e-mail when something fails.
+The issue with the label `publish` (GitHub sends an e-mail about it) says when a version is waiting for that.
+GitHub also sends an e-mail when something fails.
 
 Test locally: `ci/build.sh 45`
 

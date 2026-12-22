@@ -54,6 +54,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      issues: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -63,3 +64,10 @@ jobs:
         env:
           OWNER: ${{ vars.COPR_OWNER }}
           COPR_WEBHOOK: ${{ secrets.COPR_TESTING_WEBHOOK }}
+      # an issue, so that GitHub sends an email: try the version, then press Publish to stable
+      - run: ci/issue.sh open "$VERSION"
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+          COPR_OWNER: ${{ vars.COPR_OWNER }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
