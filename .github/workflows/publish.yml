@@ -1,0 +1,25 @@
+# The button: run it after trying the version from the testing COPR on a real laptop.
+# Moves the branch stable to main and builds it in the stable COPR.
+name: Publish to stable
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: publish
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+      - run: git push origin HEAD:refs/heads/stable
+      - run: ci/copr.sh "$OWNER" asus-numberpad-driver
+        env:
+          OWNER: ${{ vars.COPR_OWNER }}
+          COPR_WEBHOOK: ${{ secrets.COPR_STABLE_WEBHOOK }}

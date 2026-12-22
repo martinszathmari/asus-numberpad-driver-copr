@@ -1,0 +1,25 @@
+[Unit]
+Description=Asus NumberPad Driver
+Documentation=https://github.com/asus-linux-drivers/asus-numberpad-driver
+PartOf=graphical-session.target
+After=graphical-session.target plasma-workspace.target
+StartLimitBurst=20
+StartLimitIntervalSec=300
+
+[Service]
+Type=simple
+# Empty layout is detected automatically. To set it manually run:
+# systemctl --user edit asus-numberpad-driver.service
+# [Service]
+# Environment=NUMBERPAD_LAYOUT=up5401ea
+Environment=NUMBERPAD_LAYOUT=
+ExecStart=/usr/bin/python3 /usr/share/asus-numberpad-driver/numberpad.py "${NUMBERPAD_LAYOUT}"
+TimeoutSec=5
+Restart=on-failure
+RestartSec=1
+# The driver logs to the journal directly
+StandardOutput=null
+StandardError=null
+
+[Install]
+WantedBy=graphical-session.target

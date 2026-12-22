@@ -1,0 +1,47 @@
+# Builds and tests the package for all supported versions of Fedora.
+# The weekly run finds out early that something is broken by the next Fedora.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    outputs:
+      fedora: ${{ steps.versions.outputs.fedora }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+      - id: versions
+        run: |
+          fedora=$(ci/fedora-versions.sh)
+          echo "fedora=$fedora" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: versions
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        fedora: ${{ fromJSON(needs.versions.outputs.fedora) }}
+    name: Fedora ${{ matrix.fedora }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+      - run: ci/build.sh ${{ matrix.fedora }}

@@ -1,0 +1,19 @@
+# Access for the user logged in locally, no groups are needed.
+# Has to be processed before 73-seat-late.rules so that the tag uaccess has an effect.
+
+ACTION=="remove", GOTO="asus_numberpad_driver_end"
+
+# virtual keyboard which sends keys of the NumberPad
+SUBSYSTEM=="misc", KERNEL=="uinput", TAG+="uaccess", OPTIONS+="static_node=uinput"
+
+# the rest only on Asus laptops
+ATTR{[dmi/id]sys_vendor}!="ASUS*", GOTO="asus_numberpad_driver_end"
+
+# touches
+SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_TOUCHPAD}=="1", TAG+="uaccess"
+
+# backlight of the NumberPad (9008 and 9009 are touchscreens)
+SUBSYSTEM=="hidraw", KERNELS=="i2c-ELAN9008:*|i2c-ELAN9009:*", GOTO="asus_numberpad_driver_end"
+SUBSYSTEM=="hidraw", KERNELS=="i2c-ASUE*|i2c-ELAN*|i2c-ASUP*|i2c-ASUF*|i2c-ASCP*|i2c-ASCF*", TAG+="uaccess"
+
+LABEL="asus_numberpad_driver_end"

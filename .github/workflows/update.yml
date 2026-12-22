@@ -1,0 +1,65 @@
+# Looks daily for a new release of the driver. When there is one: updates the spec in a branch,
+# builds and tests it, merges it to main and builds it in the testing COPR.
+name: Update
+
+on:
+  schedule:
+    - cron: "43 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: update
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    outputs:
+      version: ${{ steps.update.outputs.version }}
+      commit: ${{ steps.update.outputs.commit }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      # GitHub disables scheduled workflows of repositories without activity for 60 days
+      - run: |
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/update.yml/enable"
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/enable"
+      - id: update
+        run: |
+          git config user.name "$(git log -1 --format=%an)"
+          git config user.email "$(git log -1 --format=%ae)"
+          version=$(ci/update.sh)
+          [ -n "$version" ] || exit 0
+          git commit -am "Update to $version"
+          git push --force origin HEAD:refs/heads/update
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: check
+    if: needs.check.outputs.version
+    uses: ./.github/workflows/build.yml
+    with:
+      ref: ${{ needs.check.outputs.commit }}
+
+  testing:
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.check.outputs.commit }}
+      - run: git push origin HEAD:refs/heads/main
+      - run: ci/copr.sh "$OWNER" asus-numberpad-driver-testing
+        env:
+          OWNER: ${{ vars.COPR_OWNER }}
+          COPR_WEBHOOK: ${{ secrets.COPR_TESTING_WEBHOOK }}
