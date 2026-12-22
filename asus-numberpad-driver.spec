@@ -1,5 +1,5 @@
 Name:           asus-numberpad-driver
-Version:        7.3.1
+Version:        7.4.0
 Release:        1%{?dist}
 Summary:        Driver for NumberPad on touchpads of Asus laptops
 
@@ -83,5 +83,8 @@ udevadm trigger --subsystem-match=input --subsystem-match=hidraw --subsystem-mat
 %{_userunitdir}/asus-numberpad-driver.service
 
 %changelog
+* Tue Dec 22 2026 Martin Szathmari <11727242+martinszathmari@users.noreply.github.com> - 7.4.0-1
+- Update to 7.4.0
+
 * Thu Dec 17 2026 Martin Szathmari <11727242+martinszathmari@users.noreply.github.com> - 7.3.1-1
 - Initial package
